@@ -114,6 +114,19 @@ describe("RouteHistory", () => {
       "true",
     );
     expect(screen.getByText("Carrier arrival code A1")).toBeVisible();
+    await user.click(disclosure);
+    expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    rerender(
+      <RouteHistory
+        {...grouped}
+        selection={{ type: "event", eventId: "follow-up" }}
+      />,
+    );
+    expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    expect(ledger.getByRole("button", { name: /21:37.*#3/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
   });
 
   it("leaves the source rows visible when a group omits an intervening scan", () => {

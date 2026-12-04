@@ -254,6 +254,7 @@ export function RouteHistory({
             eventGroups={eventGroups}
             timeZoneLabel={timeZoneLabel}
             selectedEventId={event?.id}
+            selection={selection}
             selectedLocationId={event ? undefined : location?.id}
             focusedPathId={focusedPathId ?? undefined}
             inspectorId={inspectorId}

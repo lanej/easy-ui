@@ -12,6 +12,7 @@ import type { InvestigationRecords } from "./selection";
 import type {
   RouteHistoryAnnotation,
   RouteHistoryEventGroup,
+  RouteHistorySelection,
 } from "./routeHistoryTypes";
 import { dashedRoute, sameRouteMembership } from "./routeHistoryStyle";
 import styles from "./RouteHistoryLedger.module.scss";
@@ -24,6 +25,7 @@ type Props = {
   eventGroups?: readonly RouteHistoryEventGroup[];
   timeZoneLabel?: string;
   selectedEventId?: string;
+  selection?: RouteHistorySelection;
   selectedLocationId?: string;
   focusedPathId?: string;
   inspectorId: string;
@@ -122,6 +124,12 @@ function ScanDisclosure({
     first.timeLabel && last.timeLabel && first.timeLabel !== last.timeLabel
       ? `${first.timeLabel}–${last.timeLabel}`
       : (first.timeLabel ?? last.timeLabel);
+  const firstLabel = first.label || first.statusLabel;
+  const label = events.every(
+    (event) => (event.label || event.statusLabel) === firstLabel,
+  )
+    ? firstLabel
+    : "Recorded scans";
   return (
     <li data-route-scan-group>
       <button
@@ -134,11 +142,7 @@ function ScanDisclosure({
         onClick={onToggle}
       >
         {!expanded && <span className={styles.time}>{time}</span>}
-        <span>
-          {expanded
-            ? `${events.length} scans`
-            : first.label || first.statusLabel}
-        </span>
+        <span>{expanded ? `${events.length} scans` : label}</span>
         {!expanded && (
           <span className={styles.annotation}>{events.length} scans</span>
         )}
@@ -218,6 +222,7 @@ export function RouteHistoryLedger({
   eventGroups,
   timeZoneLabel,
   selectedEventId,
+  selection,
   selectedLocationId,
   focusedPathId,
   inspectorId,
@@ -244,7 +249,7 @@ export function RouteHistoryLedger({
         ? previous
         : new Set(previous).add(selectedGroupId),
     );
-  }, [selectedEventId, selectedGroupId]);
+  }, [selectedEventId, selectedGroupId, selection]);
   const groups = useMemo(
     () => groupEvents(records.events, eventAnnotations, disclosures),
     [records.events, eventAnnotations, disclosures],

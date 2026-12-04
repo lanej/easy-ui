@@ -151,7 +151,9 @@ export function RouteHistoryExample({
       title="Route history"
       summary={summary}
       graph={themedGraph}
-      defaultSelection={{ type: "event", eventId }}
+      defaultSelection={
+        example === "grouped" ? null : { type: "event", eventId }
+      }
       timeZoneLabel="UTC"
       eventAnnotations={annotations}
       eventGroups={
