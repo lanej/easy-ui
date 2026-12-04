@@ -78,6 +78,11 @@ function createMapStyle(dark: boolean): StyleSpecification {
 const baseStyles = { dark: createMapStyle(true), light: createMapStyle(false) };
 const groupedHistory = {
   ...forkedRouteHistory,
+  locations: forkedRouteHistory.locations?.map((location) =>
+    location.id === "brooklyn"
+      ? { ...location, detail: "City-level map point" }
+      : location,
+  ),
   events: forkedRouteHistory.events.map((event) =>
     event.id === "3"
       ? { ...event, timeLabel: "05:38:26", detailLabel: undefined }
