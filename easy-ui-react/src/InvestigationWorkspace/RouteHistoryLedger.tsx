@@ -142,7 +142,9 @@ function ScanDisclosure({
         onClick={onToggle}
       >
         {!expanded && <span className={styles.time}>{time}</span>}
-        <span>{expanded ? `${events.length} scans` : label}</span>
+        <span className={styles.disclosureLabel}>
+          {expanded ? `${events.length} scans` : label}
+        </span>
         {!expanded && (
           <span className={styles.annotation}>{events.length} scans</span>
         )}

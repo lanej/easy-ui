@@ -97,6 +97,15 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+.time {
+  min-inline-size: 3.2em;
+}
+.time,
+.reference {
+  font-family: design-token("font.family.mono");
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
 .disclosure {
   grid-template-columns: fit-content(17ch) minmax(0, 1fr) fit-content(9ch);
   font-weight: 600;
@@ -119,20 +128,22 @@
   grid-column: 1;
   transform: rotate(225deg);
 }
+.disclosure > .time {
+  grid-area: 1 / 1;
+}
+.disclosureLabel {
+  grid-area: 1 / 2;
+}
+.disclosure[aria-expanded="true"] > .disclosureLabel {
+  grid-column: 1;
+}
 .disclosure > .annotation {
+  grid-area: 1 / 3;
+  justify-self: end;
   padding-inline-end: 12px;
 }
 .disclosure > .annotation::before {
   content: none;
-}
-.time {
-  min-inline-size: 3.2em;
-}
-.time,
-.reference {
-  font-family: design-token("font.family.mono");
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
 }
 .scan:hover,
 .scan[data-related="true"] {
