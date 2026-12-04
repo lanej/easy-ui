@@ -89,9 +89,10 @@ export function RouteHistory({
   const focusedPathId = records.paths.some((path) => path.id === focused)
     ? focused
     : null;
-  const isDismissed = eventGroups?.length
-    ? selection === dismissed
-    : sameSelection(selection, dismissed);
+  const isDismissed =
+    eventGroups !== undefined
+      ? selection === dismissed
+      : sameSelection(selection, dismissed);
   const visibleInspector =
     selection !== null && !isDismissed && context.isAvailable;
   // Location scope offers every visit, even when the active event came from the timeline.

@@ -114,6 +114,8 @@ describe("RouteHistory", () => {
       "true",
     );
     expect(screen.getByText("Carrier arrival code A1")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Close details" }));
+    expect(screen.queryByText("Carrier arrival code A1")).toBeNull();
     await user.click(disclosure);
     expect(disclosure).toHaveAttribute("aria-expanded", "false");
     rerender(
@@ -127,6 +129,7 @@ describe("RouteHistory", () => {
       "aria-pressed",
       "true",
     );
+    expect(screen.getByText("Carrier arrival code A1")).toBeVisible();
   });
 
   it("leaves the source rows visible when a group omits an intervening scan", () => {
