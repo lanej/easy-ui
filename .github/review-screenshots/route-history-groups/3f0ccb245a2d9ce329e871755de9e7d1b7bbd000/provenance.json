@@ -1,0 +1,37 @@
+{
+  "sourceCommit": "3f0ccb245a2d9ce329e871755de9e7d1b7bbd000",
+  "browser": "Chromium 153.0.8010.12",
+  "command": "npm run build && npm run build:storybook; node --input-type=module -e \"import { preview } from 'vite'; await preview({configFile:false,appType:'mpa',build:{outDir:'storybook-static'},preview:{host:'127.0.0.1',port:9040,strictPort:true}});\"; PLAYWRIGHT_MODULE=<installed playwright> ROUTE_HISTORY_SOURCE=SOURCE_SHA node capture.mjs",
+  "captures": [
+    {
+      "filename": "collapsed-light-1180.png",
+      "width": 1180,
+      "height": 1000,
+      "theme": "light"
+    },
+    {
+      "filename": "expanded-light-1180.png",
+      "width": 1180,
+      "height": 1000,
+      "theme": "light"
+    },
+    {
+      "filename": "expanded-dark-1180.png",
+      "width": 1180,
+      "height": 1000,
+      "theme": "dark"
+    },
+    {
+      "filename": "expanded-light-390.png",
+      "width": 390,
+      "height": 1160,
+      "theme": "light"
+    },
+    {
+      "filename": "expanded-dark-390.png",
+      "width": 390,
+      "height": 1160,
+      "theme": "dark"
+    }
+  ]
+}

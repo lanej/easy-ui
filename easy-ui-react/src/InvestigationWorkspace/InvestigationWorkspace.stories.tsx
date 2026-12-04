@@ -506,3 +506,8 @@ export const RouteHistoryFork: Story = {
 export const RouteHistoryDisjoint: Story = {
   render: () => <RouteHistoryExample initialCase="excerpt" />,
 };
+
+/** Repeated observations can be disclosed without merging their source records. */
+export const RouteHistoryGrouped: Story = {
+  render: () => <RouteHistoryExample initialCase="grouped" />,
+};

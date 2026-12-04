@@ -345,7 +345,7 @@ location inspector that collects repeated observations. Supply
 status and code in the event's `statusLabel` and `detailLabel`, with optional
 day, reference and underlying scan count in `eventAnnotations`. See the
 [forked route](https://lanej.io/easy-ui/?path=/story/organisms-investigation-investigationworkspace--route-history-fork)
-and [independent histories](https://lanej.io/easy-ui/?path=/story/organisms-investigation-investigationworkspace--route-history-disjoint).
+and [independent histories](https://lanej.io/easy-ui/?path=/story/organisms-investigation-investigationworkspace--route-history-disjoint). Pass `eventGroups` with contiguous event IDs at the same place and on the same displayed day to disclose [repeated scans](https://lanej.io/easy-ui/?path=/story/organisms-investigation-investigationworkspace--route-history-grouped). Preserve every event and connection in the graph. The selected scan opens its group and can expose `inspectorDetailLabel` from `eventAnnotations`.
 
 Use `InvestigationWorkbench` (exported from the `InvestigationWorkspace` entrypoint)
 for all-history overview, focused-history and deviation analysis. Its canonical

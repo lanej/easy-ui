@@ -5,6 +5,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Select } from "../Select";
 import { useColorScheme } from "../Theme";
 import { RouteHistory } from "./RouteHistory";
+import type { RouteHistoryAnnotation } from "./routeHistoryTypes";
 import {
   disjointRouteHistory,
   forkedRouteHistory,
@@ -75,7 +76,29 @@ function createMapStyle(dark: boolean): StyleSpecification {
 }
 
 const baseStyles = { dark: createMapStyle(true), light: createMapStyle(false) };
+const groupedHistory = {
+  ...forkedRouteHistory,
+  locations: forkedRouteHistory.locations?.map((location) =>
+    location.id === "brooklyn"
+      ? { ...location, detail: "City-level map point" }
+      : location,
+  ),
+  events: forkedRouteHistory.events.map((event) =>
+    event.id === "3"
+      ? { ...event, timeLabel: "05:38:26", detailLabel: undefined }
+      : event.id === "2"
+        ? { ...event, timeLabel: "05:38:03", detailLabel: undefined }
+        : event,
+  ),
+};
+
 const examples = {
+  grouped: {
+    graph: groupedHistory,
+    eventId: "1",
+    label: "Repeated arrivals",
+    summary: "October 27, 2026 · Repeated arrivals",
+  },
   fork: {
     graph: forkedRouteHistory,
     eventId: "2",
@@ -107,7 +130,16 @@ export function RouteHistoryExample({
       : "light";
   const [example, setExample] = useState(initialCase);
   const { graph, eventId, summary } = examples[example];
-  const annotations = routeHistoryAnnotations(graph);
+  const annotations: Record<string, RouteHistoryAnnotation> =
+    routeHistoryAnnotations(graph);
+  if (example === "grouped") {
+    for (const id of ["2", "3"]) {
+      annotations[id] = {
+        ...annotations[id],
+        inspectorDetailLabel: "Carrier arrival code A1",
+      };
+    }
+  }
   const themedGraph =
     scheme === "dark"
       ? graph
@@ -124,9 +156,16 @@ export function RouteHistoryExample({
       title="Route history"
       summary={summary}
       graph={themedGraph}
-      defaultSelection={{ type: "event", eventId }}
+      defaultSelection={
+        example === "grouped" ? null : { type: "event", eventId }
+      }
       timeZoneLabel="UTC"
       eventAnnotations={annotations}
+      eventGroups={
+        example === "grouped"
+          ? [{ id: "brooklyn-arrivals", eventIds: ["2", "3"] }]
+          : undefined
+      }
       map={{
         mapStyle: baseStyles[scheme],
         description:
@@ -146,6 +185,7 @@ export function RouteHistoryExample({
           onSelectionChange={setExample}
         >
           <Select.Option key="fork">{examples.fork.label}</Select.Option>
+          <Select.Option key="grouped">{examples.grouped.label}</Select.Option>
           <Select.Option key="excerpt">{examples.excerpt.label}</Select.Option>
         </Select>
       }

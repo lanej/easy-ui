@@ -106,6 +106,45 @@
   font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
+.disclosure {
+  grid-template-columns: fit-content(17ch) minmax(0, 1fr) fit-content(9ch);
+  font-weight: 600;
+}
+.disclosure[aria-expanded="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.disclosure::after {
+  grid-area: 1 / 3;
+  justify-self: end;
+  align-self: center;
+  inline-size: 5px;
+  block-size: 5px;
+  content: "";
+  border: solid currentcolor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.disclosure[aria-expanded="true"]::after {
+  grid-column: 1;
+  transform: rotate(225deg);
+}
+.disclosure > .time {
+  grid-area: 1 / 1;
+}
+.disclosureLabel {
+  grid-area: 1 / 2;
+}
+.disclosure[aria-expanded="true"] > .disclosureLabel {
+  grid-column: 1;
+}
+.disclosure > .annotation {
+  grid-area: 1 / 3;
+  justify-self: end;
+  padding-inline-end: 12px;
+}
+.disclosure > .annotation::before {
+  content: none;
+}
 .scan:hover,
 .scan[data-related="true"] {
   background: design-token("color.neutral.100");

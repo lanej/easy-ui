@@ -19,6 +19,7 @@ import {
 } from "./RouteHistoryMap";
 import type {
   RouteHistoryAnnotation,
+  RouteHistoryEventGroup,
   RouteHistorySelection,
 } from "./routeHistoryTypes";
 import styles from "./RouteHistory.module.scss";
@@ -34,6 +35,7 @@ export type RouteHistoryProps = {
   eventAnnotations?: Readonly<
     Record<string, RouteHistoryAnnotation | undefined>
   >;
+  eventGroups?: readonly RouteHistoryEventGroup[];
   selection?: RouteHistorySelection;
   defaultSelection?: RouteHistorySelection;
   onSelectionChange?: (selection: RouteHistorySelection) => void;
@@ -61,6 +63,7 @@ export function RouteHistory({
   actions,
   timeZoneLabel,
   eventAnnotations,
+  eventGroups,
   selection: controlledSelection,
   defaultSelection = null,
   onSelectionChange,
@@ -86,10 +89,12 @@ export function RouteHistory({
   const focusedPathId = records.paths.some((path) => path.id === focused)
     ? focused
     : null;
+  const isDismissed =
+    eventGroups !== undefined
+      ? selection === dismissed
+      : sameSelection(selection, dismissed);
   const visibleInspector =
-    selection !== null &&
-    !sameSelection(selection, dismissed) &&
-    context.isAvailable;
+    selection !== null && !isDismissed && context.isAvailable;
   // Location scope offers every visit, even when the active event came from the timeline.
   const detailContext = useMemo(() => {
     if (!location || selection?.type === "location") return context;
@@ -103,8 +108,8 @@ export function RouteHistory({
   // Keep a dismissal attached to the accepted record; a deferred controlled
   // request must not reopen the old record while its replacement is pending.
   useLayoutEffect(() => {
-    if (dismissed && !sameSelection(dismissed, selection)) setDismissed(null);
-  }, [dismissed, selection]);
+    if (dismissed && !isDismissed) setDismissed(null);
+  }, [dismissed, isDismissed]);
 
   // At narrow widths the inspector sits above the timeline. Reveal it only
   // for an explicit inspection, after a controlled caller accepts the selection.
@@ -177,21 +182,36 @@ export function RouteHistory({
   function closeDetails() {
     revealRequest.current = null;
     setDismissed(selection);
-    if (opener.current?.isConnected && root.current?.contains(opener.current)) {
+    if (
+      opener.current &&
+      root.current?.contains(opener.current) &&
+      !opener.current.closest("[hidden]")
+    ) {
       opener.current.focus({ preventScroll: true });
       return;
     }
     // The original marker can be replaced when the map style or dataset changes.
-    const fallback = Array.from(
+    const targets = Array.from(
       root.current?.querySelectorAll<HTMLElement>(
         "[data-route-event], [data-route-location]",
       ) ?? [],
-    ).find(
-      (item) =>
-        (event && item.dataset.routeEvent === event.id) ||
-        (location && item.dataset.routeLocation === location.id),
     );
-    fallback?.focus({ preventScroll: true });
+    const fallback =
+      targets.find(
+        (item) =>
+          item.dataset.routeEvent && item.dataset.routeEvent === event?.id,
+      ) ??
+      targets.find(
+        (item) =>
+          item.dataset.routeLocation &&
+          item.dataset.routeLocation === location?.id,
+      );
+    const focusTarget = fallback?.closest("[hidden]")
+      ? fallback
+          .closest("[data-route-scan-group]")
+          ?.querySelector<HTMLElement>("[data-route-scan-disclosure]")
+      : fallback;
+    focusTarget?.focus({ preventScroll: true });
   }
 
   if (issues.length) {
@@ -233,8 +253,10 @@ export function RouteHistory({
           <RouteHistoryLedger
             records={records}
             eventAnnotations={eventAnnotations}
+            eventGroups={eventGroups}
             timeZoneLabel={timeZoneLabel}
             selectedEventId={event?.id}
+            selection={selection}
             selectedLocationId={event ? undefined : location?.id}
             focusedPathId={focusedPathId ?? undefined}
             inspectorId={inspectorId}
