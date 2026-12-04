@@ -39,6 +39,7 @@ import { RouteHistory } from "@easypost/easy-ui/InvestigationWorkspace";
   graph={graph}
   map={{ mapStyle, workerUrl }}
   eventAnnotations={eventAnnotations}
+  eventGroups={[{ id: "repeated-arrivals", eventIds: ["2", "3"] }]}
   timeZoneLabel="UTC"
   defaultSelection={{ type: "event", eventId: "2" }}
 />;
@@ -54,7 +55,8 @@ describes a proposed leg. Independent observations can remain unassigned.
 | `graph`, `map` | Observation relationships and geographic data, including the caller's map style and worker. Set `map.showOverviewInset` for widely separated locations. |
 | `title`, `summary`, `actions` | Optional heading, summary and caller controls. |
 | `timeZoneLabel` | Display zone for caller-formatted occurrence times. |
-| `eventAnnotations` | Optional event-ID dictionary of `dayLabel`, `referenceLabel` and `scanCount`. Use the count when a source row summarizes several scans. |
+| `eventAnnotations` | Optional event-ID dictionary of `dayLabel`, `referenceLabel`, `scanCount`, and `inspectorDetailLabel`. The inspector shows `inspectorDetailLabel` for the selected scan. |
+| `eventGroups` | Optional disclosures for contiguous event IDs at the same place and on the same displayed day. Groups are collapsed initially and open when a member is selected. Keep every underlying event and connection in `graph`. |
 | `selection`, `onSelectionChange`, `defaultSelection` | Controlled selection and change handler, or an initial uncontrolled selection. Select an event or a location by ID. |
 
 The example places carrier status in `event.statusLabel` and the code in
@@ -74,6 +76,10 @@ The national inset lets the Texas point and the New York close-up be inspected
 in the same view.
 
 <Canvas of={Stories.RouteHistoryDisjoint} />
+
+The grouped example shows a time range for the repeated arrivals. Open the group to select either scan and inspect its carrier detail.
+
+<Canvas of={Stories.RouteHistoryGrouped} />
 
 ### All-history investigation workbench
 

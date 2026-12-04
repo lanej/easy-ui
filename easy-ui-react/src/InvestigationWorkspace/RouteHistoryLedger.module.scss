@@ -97,6 +97,34 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+.disclosure {
+  grid-template-columns: fit-content(17ch) minmax(0, 1fr) fit-content(9ch);
+  font-weight: 600;
+}
+.disclosure[aria-expanded="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.disclosure::after {
+  grid-area: 1 / 3;
+  justify-self: end;
+  align-self: center;
+  inline-size: 5px;
+  block-size: 5px;
+  content: "";
+  border: solid currentcolor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.disclosure[aria-expanded="true"]::after {
+  grid-column: 1;
+  transform: rotate(225deg);
+}
+.disclosure > .annotation {
+  padding-inline-end: 12px;
+}
+.disclosure > .annotation::before {
+  content: none;
+}
 .time {
   min-inline-size: 3.2em;
 }

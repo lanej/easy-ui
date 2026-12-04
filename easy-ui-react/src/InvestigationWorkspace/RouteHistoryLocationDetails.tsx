@@ -116,6 +116,11 @@ export function RouteHistoryLocationDetails({
           })}
         </div>
       )}
+      {event && annotations?.[event.id]?.inspectorDetailLabel && (
+        <p className={styles.extra}>
+          {annotations[event.id]?.inspectorDetailLabel}
+        </p>
+      )}
       {event?.description && (
         <p className={styles.extra}>{event.description}</p>
       )}

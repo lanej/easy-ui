@@ -1,4 +1,5 @@
 import React from "react";
+import userEvent from "@testing-library/user-event";
 import { fireEvent, screen, within } from "@testing-library/react";
 import { render } from "../utilities/test";
 import { RouteHistory } from "./RouteHistory";
@@ -53,6 +54,83 @@ const common = {
 };
 
 describe("RouteHistory", () => {
+  it("opens a group for the exact controlled scan and preserves per-scan details and relationships", async () => {
+    const user = userEvent.setup();
+    const change = vi.fn();
+    const grouped = {
+      ...common,
+      graph: {
+        ...graph,
+        events: [
+          graph.events[0],
+          { ...graph.events[0], id: "follow-up", timeLabel: "21:37" },
+          graph.events[2],
+        ],
+        connections: [
+          ...graph.connections,
+          { id: "repeat", fromEventId: "2", toEventId: "follow-up" },
+        ],
+      },
+      eventGroups: [{ id: "arrivals", eventIds: ["2", "follow-up"] }],
+      eventAnnotations: {
+        "2": { referenceLabel: "#2" },
+        "follow-up": {
+          referenceLabel: "#3",
+          inspectorDetailLabel: "Carrier arrival code A1",
+        },
+      },
+      onSelectionChange: change,
+    };
+    const { rerender } = render(<RouteHistory {...grouped} selection={null} />);
+    const ledger = within(
+      screen.getByRole("region", { name: "Scan timeline" }),
+    );
+    const disclosure = ledger.getByRole("button", {
+      name: /21:36–21:37.*2 scans/,
+    });
+    expect(disclosure).toHaveAttribute("aria-expanded", "false");
+    expect(ledger.queryByRole("button", { name: /21:37.*#3/ })).toBeNull();
+    expect(ledger.getByText("2 candidate relationships")).toBeInTheDocument();
+    disclosure.focus();
+    await user.keyboard("{Enter}");
+    const followUpScan = ledger.getByRole("button", { name: /21:37.*#3/ });
+    followUpScan.focus();
+    await user.keyboard(" ");
+    expect(change).toHaveBeenLastCalledWith({
+      type: "event",
+      eventId: "follow-up",
+    });
+    expect(screen.queryByText("Carrier arrival code A1")).toBeNull();
+    await user.click(disclosure);
+    rerender(
+      <RouteHistory
+        {...grouped}
+        selection={{ type: "event", eventId: "follow-up" }}
+      />,
+    );
+    expect(disclosure).toHaveAttribute("aria-expanded", "true");
+    expect(ledger.getByRole("button", { name: /21:37.*#3/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("Carrier arrival code A1")).toBeVisible();
+  });
+
+  it("leaves the source rows visible when a group omits an intervening scan", () => {
+    render(
+      <RouteHistory
+        {...common}
+        eventGroups={[{ id: "invalid", eventIds: ["2", "4"] }]}
+      />,
+    );
+    const ledger = within(
+      screen.getByRole("region", { name: "Scan timeline" }),
+    );
+    expect(ledger.getByRole("button", { name: /Arrived/ })).toBeVisible();
+    expect(ledger.getByRole("button", { name: /Notification/ })).toBeVisible();
+    expect(ledger.getByRole("button", { name: /Departed/ })).toBeVisible();
+  });
+
   it("collects nonconsecutive observations at one location and preserves the inspected scan when dismissed", () => {
     const change = vi.fn();
     render(

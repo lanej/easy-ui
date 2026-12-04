@@ -48,5 +48,6 @@ export type { RouteHistoryProps } from "./RouteHistory";
 export type {
   RouteHistorySelection,
   RouteHistoryAnnotation,
+  RouteHistoryEventGroup,
 } from "./routeHistoryTypes";
 export type { RouteHistoryMapOptions } from "./RouteHistoryMap";
