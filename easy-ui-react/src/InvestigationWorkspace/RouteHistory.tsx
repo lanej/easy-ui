@@ -89,10 +89,11 @@ export function RouteHistory({
   const focusedPathId = records.paths.some((path) => path.id === focused)
     ? focused
     : null;
+  const isDismissed = eventGroups?.length
+    ? selection === dismissed
+    : sameSelection(selection, dismissed);
   const visibleInspector =
-    selection !== null &&
-    !sameSelection(selection, dismissed) &&
-    context.isAvailable;
+    selection !== null && !isDismissed && context.isAvailable;
   // Location scope offers every visit, even when the active event came from the timeline.
   const detailContext = useMemo(() => {
     if (!location || selection?.type === "location") return context;
@@ -106,8 +107,8 @@ export function RouteHistory({
   // Keep a dismissal attached to the accepted record; a deferred controlled
   // request must not reopen the old record while its replacement is pending.
   useLayoutEffect(() => {
-    if (dismissed && !sameSelection(dismissed, selection)) setDismissed(null);
-  }, [dismissed, selection]);
+    if (dismissed && !isDismissed) setDismissed(null);
+  }, [dismissed, isDismissed]);
 
   // At narrow widths the inspector sits above the timeline. Reveal it only
   // for an explicit inspection, after a controlled caller accepts the selection.
